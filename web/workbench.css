@@ -44,6 +44,22 @@ button:hover { background: #e7f0e9; }
 button:disabled { opacity: .55; cursor: wait; }
 .primary { background: #21574b; color: white; }
 .primary:hover { background: #153e36; }
+#issue-copies { border-color: #21574b; color: #21574b; font-weight: 600; }
+#issue-copies:hover { background: #e7f0e9; }
+.claim-copies { margin: 10px 0 4px; width: 100%; padding: 10px 12px; }
+.claim-note { font-size: .82rem; color: #4c625a; margin: 8px 0 0; }
+.badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.badge-complete { background: #dcefe2; color: #17603f; border-color: #9ccfb0; }
+.badge-partial { background: #f7ecd2; color: #8a5a12; border-color: #e0c084; }
+.badge-outside, .badge-unknown { background: #ecefed; color: #5b6b66; border-color: #c3cdc7; }
 .columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
 textarea {
   background: #152b2a;

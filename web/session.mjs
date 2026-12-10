@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { ObservationLog } from '../diagnostics/observations.mjs';
 import { HandoffDesk } from '../review/handoff.mjs';
 import { readSelection } from '../review/decision.mjs';
+import { claimInventory, copyView } from '../review/copies.mjs';
 import { readPoint } from '../origin/text.mjs';
 
 export class WorkSession {
@@ -44,11 +45,21 @@ export class WorkSession {
   region(id) {
     const region = this.workspace.regions.require(id);
     const document = this.workspace.catalog.require(region.source);
+    const inventory = claimInventory(this.workspace, id);
     return {
       region,
       text: document.grid.slice(region.start, region.end),
       digest: document.hash,
-      occurrences: this.workspace.occurrences.list(id),
+      occurrences: inventory.copies.map(copyView),
+      claim: {
+        region: inventory.scope.region,
+        source: inventory.scope.source,
+        start: inventory.scope.start,
+        end: inventory.scope.end,
+        units: inventory.scope.units,
+      },
+      completeCount: inventory.complete.length,
+      partialCount: inventory.partial.length,
     };
   }
 

@@ -100,17 +100,24 @@ export function coverageText(value) {
 }
 
 export function occurrencesText(value) {
-  const { region, occurrences } = value;
+  const { region, occurrences, completeCount, partialCount } = value;
   const lines = [
     region.title,
     row('Owner', region.owner),
     row('Original', region.source + ' ' + interval(region.start, region.end)),
+    row('Complete copies', completeCount),
+    row('Partial marks', partialCount),
     row('Occurrences', occurrences.length),
+    '  状态  生成范围 ← 原稿范围 · 映射段数 · 长度',
   ];
   for (const item of occurrences) {
+    const mark = item.status === 'complete' ? '完整' : item.status === 'partial' ? '部分' : item.status;
     const covered = interval(item.originalStart, item.originalEnd);
-    lines.push('  ' + interval(item.start, item.end) + ' ← ' + covered + ' · ' + item.anchors + ' anchors');
+    lines.push('  [' + mark + ' #' + item.ordinal + '] '
+      + interval(item.start, item.end) + ' ← ' + covered
+      + ' · ' + item.anchors + ' anchors · ' + item.units + ' units');
   }
+  lines.push('', '一次签发可领取全部 ' + completeCount + ' 份完整副本；部分出现仅标明，不纳入领取。');
   return lines.join('\n');
 }
 

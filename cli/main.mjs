@@ -5,6 +5,7 @@ import { loadWorkspace } from '../assembly/workspace.mjs';
 import { publish, readPublication } from '../assembly/publication.mjs';
 import { readiness } from '../review/readiness.mjs';
 import { checkReceipt } from '../review/receipt-check.mjs';
+import { claimDescriptor, claimInventory, copyView } from '../review/copies.mjs';
 import { serveWorkspace } from '../web/server.mjs';
 import {
   contextText,
@@ -62,9 +63,15 @@ function trace(workspace, options) {
 }
 
 function occurrences(workspace, options) {
-  const region = workspace.regions.require(options.region);
-  const copies = workspace.occurrences.list(region.id);
-  show({ region, occurrences: copies }, occurrencesText, options.json);
+  const inventory = claimInventory(workspace, options.region);
+  const value = {
+    region: inventory.scope,
+    claim: claimDescriptor(inventory),
+    completeCount: inventory.complete.length,
+    partialCount: inventory.partial.length,
+    occurrences: inventory.copies.map(copyView),
+  };
+  show(value, occurrencesText, options.json);
 }
 
 async function verifyReceipt(workspace, options) {

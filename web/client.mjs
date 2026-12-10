@@ -4,6 +4,7 @@ import {
   options,
   paintBuild,
   paintCapture,
+  paintClaimInspection,
   paintContext,
   paintHistory,
   paintInspection,
@@ -90,10 +91,40 @@ class Notebook {
 
   async showRegion() {
     const value = await this.request('region', { id: element('regions').value });
-    paintRegion(element('region-info'), value, (start, end) => this.perform(async () => {
-      this.editor.set(start, end);
-      await this.inspect();
-    }));
+    paintRegion(
+      element('region-info'),
+      value,
+      (start, end) => this.perform(async () => {
+        this.editor.set(start, end);
+        await this.inspect();
+      }),
+      regionId => this.perform(() => this.issueRegionClaim(regionId)),
+    );
+  }
+
+  async issueRegionClaim(regionId) {
+    const result = await this.request('issue', {
+      build: this.workspace.build,
+      run: this.run,
+      claim: { region: regionId },
+    });
+    if (!result.receipt) {
+      paintClaimInspection(element('inspection'), result.decision);
+      this.message('全部副本签发被搁置，待处理项见副本清单。', true);
+      return;
+    }
+    await this.refreshHistory();
+    await this.pickup(result.receipt.id);
+    this.message('已一次领取该原稿范围内的全部完整副本。');
+  }
+
+  async issueSelectedRegionClaim() {
+    const regionId = element('regions').value;
+    if (!regionId) {
+      this.message('请先选择一个责任区。', true);
+      return;
+    }
+    await this.issueRegionClaim(regionId);
   }
 
   async focus(position) {
@@ -168,6 +199,7 @@ class Notebook {
     this.bind('capture', 'click', () => this.capture());
     this.bind('inspect', 'click', () => this.inspect());
     this.bind('issue', 'click', () => this.issue());
+    this.bind('issue-copies', 'click', () => this.issueSelectedRegionClaim());
     this.bind('read-text', 'click', async () => {
       this.editor.fromText();
       await this.inspect();
